@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#111214" />
+  <title>AI 비서실 · 메타 뮤즈 × 피클 AI</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="config.js"></script>
+</head>
+<body>
+  <div id="app" class="app">
+
+    <!-- ── 로그인 게이트 ─────────────────────────────────────────── -->
+    <section id="login-screen" class="screen screen-center" hidden>
+      <div class="login-card">
+        <div class="brand-mark" aria-hidden="true">🤖</div>
+        <h1 class="brand-title">AI 비서실</h1>
+        <p class="brand-sub">메타 뮤즈와 피클 AI가 한 방에서 답합니다.</p>
+        <div id="gsi-button" class="gsi-slot"></div>
+        <p id="login-error" class="error" hidden></p>
+        <p class="tiny muted">
+          허용된 Google 계정만 들어올 수 있어요.<br />
+          로그인 정보는 이 탭에만 보관되고 탭을 닫으면 사라집니다.
+        </p>
+      </div>
+    </section>
+
+    <!-- ── 설정 안내 ─────────────────────────────────────────────── -->
+    <section id="setup-screen" class="screen screen-center" hidden>
+      <div class="login-card">
+        <div class="brand-mark" aria-hidden="true">🧩</div>
+        <h1 class="brand-title">설정 2개만 채우면 돼요</h1>
+        <p class="brand-sub">config.js 에 아래 공개 값이 비어 있습니다.</p>
+        <ul id="setup-list" class="setup-list"></ul>
+        <p class="tiny muted">
+          비밀값(공용 키·세션 시크릿)은 이 파일에 넣지 않습니다. 서버(Render) 환경변수로만 보관해요.
+        </p>
+      </div>
+    </section>
+
+    <!-- ── 대시보드 ──────────────────────────────────────────────── -->
+    <section id="dashboard" class="screen dashboard" hidden>
+      <header class="topbar">
+        <div class="topbar-brand">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>AI 비서실</span>
+        </div>
+        <div class="topbar-user">
+          <span id="user-email" class="muted tiny"></span>
+          <button id="logout-button" class="ghost-button" type="button">로그아웃</button>
+        </div>
+      </header>
+
+      <nav class="tabs" role="tablist" aria-label="화면 전환">
+        <button class="tab is-active" type="button" role="tab" data-tab="office" aria-selected="true">비서실 지시</button>
+        <button class="tab" type="button" role="tab" data-tab="room" aria-selected="false">에이전트 채팅방</button>
+      </nav>
+
+      <main class="panels">
+        <!-- 비서실 지시 -->
+        <section id="panel-office" class="panel is-active" role="tabpanel" aria-label="비서실 지시">
+          <div class="composer-card">
+            <div class="field">
+              <span class="field-label">대상</span>
+              <div class="segmented" id="office-target" role="radiogroup" aria-label="지시 대상">
+                <button class="seg is-active" type="button" data-target="muse" role="radio" aria-checked="true">
+                  <span class="seg-emoji" aria-hidden="true">🟣</span> 메타 뮤즈
+                </button>
+                <button class="seg" type="button" data-target="pickle" role="radio" aria-checked="false">
+                  <span class="seg-emoji" aria-hidden="true">🟢</span> 피클 AI
+                </button>
+              </div>
+            </div>
+            <label class="field">
+              <span class="field-label">지시 · 질문 (1회)</span>
+              <textarea id="office-message" rows="3" placeholder="예) 이번 주 릴스 아이디어 3개만 뽑아줘"></textarea>
+            </label>
+            <div class="composer-actions">
+              <span class="hint">한 번 묻고 답을 받아요 · 25초마다 확인</span>
+              <button id="office-send" class="primary-button" type="button">보내기</button>
+            </div>
+          </div>
+
+          <div class="section-head">
+            <h2>답변</h2>
+            <span id="office-status" class="status"></span>
+          </div>
+          <div id="office-answers" class="stack">
+            <p class="empty-state">아직 받은 답변이 없어요. 위에서 첫 지시를 보내 보세요.</p>
+          </div>
+        </section>
+
+        <!-- 에이전트 채팅방 -->
+        <section id="panel-room" class="panel panel-room" role="tabpanel" aria-label="에이전트 채팅방">
+          <div class="room-toolbar">
+            <div class="room-actions">
+              <button id="room-tidy" class="chip" type="button" title="화면에서만 정리합니다">정리</button>
+              <button id="room-undo" class="chip" type="button" hidden>되돌리기</button>
+            </div>
+            <span id="room-status" class="status"></span>
+          </div>
+
+          <div id="room-feed" class="feed" aria-live="polite">
+            <p class="empty-state">아직 대화가 없어요. 아래에서 1회 질문을 보내거나 자동 회의를 켜 보세요.</p>
+          </div>
+
+          <div class="room-composer">
+            <div class="mode-row" role="tablist" aria-label="보내기 방식">
+              <button class="mode is-active" type="button" data-mode="single" role="tab" aria-selected="true">💬 1회 질문</button>
+              <button class="mode" type="button" data-mode="meeting" role="tab" aria-selected="false">🤝 자동 회의</button>
+            </div>
+            <div id="turn-pills" class="pills" hidden aria-label="회의 턴 수">
+              <button class="pill" type="button" data-turns="4">4턴</button>
+              <button class="pill" type="button" data-turns="6">6턴</button>
+              <button class="pill" type="button" data-turns="8">8턴</button>
+            </div>
+            <div class="input-row">
+              <textarea id="room-input" rows="1" placeholder="메시지를 입력하세요" enterkeyhint="send"></textarea>
+              <button id="room-send" class="primary-button send-button" type="button">보내기</button>
+            </div>
+          </div>
+        </section>
+      </main>
+    </section>
+
+    <div id="toast" class="toast" hidden role="status"></div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
