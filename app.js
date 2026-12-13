@@ -221,7 +221,7 @@
         throw new Error("서버에 연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.");
       })
       .then(function (response) {
-        if (response.status === 401) {
+        if (response.status === 401 && options.auth !== false) {
           logout("로그인이 만료됐어요. 다시 로그인해 주세요.");
           throw new Error("unauthorized");
         }
